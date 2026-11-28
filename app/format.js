@@ -50,3 +50,18 @@ export function daysLeftInMonth(isoDate) {
   const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
   return last - d;
 }
+
+// Transactions as CSV text (Date, Description, Category, Amount), with
+// proper quoting. The Transactions page's Export button downloads
+// exactly this string, so the file always matches the table on screen.
+export function transactionsCSV(rows) {
+  const cell = (v) => {
+    const s = String(v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const lines = ['Date,Description,Category,Amount'];
+  for (const t of rows) {
+    lines.push([t.date, t.desc, t.category, t.amount.toFixed(2)].map(cell).join(','));
+  }
+  return lines.join('\n') + '\n';
+}
