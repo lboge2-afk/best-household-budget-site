@@ -1,4 +1,4 @@
-// HearthLedger router: hash routes, one page per section. Every page
+// Cookie Jar router: hash routes, one page per section. Every page
 // is reached by a link in the nav, and the nav always shows where you
 // are. Unknown hashes land on the dashboard instead of a blank page.
 
