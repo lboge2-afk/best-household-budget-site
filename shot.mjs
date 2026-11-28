@@ -1,4 +1,4 @@
-// Screenshot driver for HearthLedger: renders the served site in
+// Screenshot driver for Cookie Jar: renders the served site in
 // headless Chromium via CDP and saves JPEGs. Usage:
 //   node shot.mjs <url> <out.jpg> <width> <height> [mobile] [scrollY]
 // One fresh browser profile per shot, so localStorage starts empty
@@ -31,7 +31,7 @@ async function waitForHttp(url, tries = 60) {
   throw new Error('devtools endpoint never came up: ' + url);
 }
 
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'hl-shot-'));
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cj-shot-'));
 const chrome = spawn(CHROME, [
   '--headless=new',
   `--remote-debugging-port=${PORT}`,
