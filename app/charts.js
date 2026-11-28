@@ -22,7 +22,11 @@ export function donutChart(parts, total, size = 220) {
   const cx = size / 2;
   const cy = size / 2;
   const rOuter = size / 2 - 6;
-  const rInner = size / 2 - 34;
+  // Small donuts get a thinner ring so the centre total clears it: the
+  // 120px dashboard donut's hole was 52px wide while "$4,708" needs
+  // ~52px at 18px, so the total sat on the ring. At 120px the hole is
+  // now 72px and the total is set at 15px (~45px wide).
+  const rInner = size <= 160 ? size / 2 - 24 : size / 2 - 34;
   const filtered = parts.filter((p) => p.value > 0);
   let angle = 0;
   let arcs = '';
