@@ -1,4 +1,4 @@
-// Money and date formatting for HearthLedger. One job: turn numbers
+// Money and date formatting for Cookie Jar. One job: turn numbers
 // and ISO dates into the strings the views show. No other module
 // formats money or dates; everything goes through here so the site
 // reads the same on every page.
