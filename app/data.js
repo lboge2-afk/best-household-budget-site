@@ -17,17 +17,17 @@ export const HOUSEHOLD = {
 };
 
 export const CATEGORIES = [
-  { id: 'housing', label: 'Housing', color: '#7c5a3a' },
-  { id: 'groceries', label: 'Groceries', color: '#2f7d4f' },
-  { id: 'dining', label: 'Dining Out', color: '#c2410c' },
-  { id: 'transport', label: 'Transport', color: '#2563eb' },
-  { id: 'utilities', label: 'Utilities', color: '#0891b2' },
-  { id: 'health', label: 'Health', color: '#db2777' },
-  { id: 'kids', label: 'Kids', color: '#7c3aed' },
-  { id: 'entertainment', label: 'Entertainment', color: '#ca8a04' },
-  { id: 'shopping', label: 'Shopping', color: '#64748b' },
-  { id: 'savings', label: 'Savings', color: '#059669' },
-  { id: 'other', label: 'Other', color: '#94a3b8' },
+  { id: 'housing', label: 'Housing', color: '#7c5a3a', kind: 'need' },
+  { id: 'groceries', label: 'Groceries', color: '#2f7d4f', kind: 'need' },
+  { id: 'dining', label: 'Dining Out', color: '#c2410c', kind: 'want' },
+  { id: 'transport', label: 'Transport', color: '#2563eb', kind: 'need' },
+  { id: 'utilities', label: 'Utilities', color: '#0891b2', kind: 'need' },
+  { id: 'health', label: 'Health', color: '#db2777', kind: 'need' },
+  { id: 'kids', label: 'Kids', color: '#7c3aed', kind: 'need' },
+  { id: 'entertainment', label: 'Entertainment', color: '#ca8a04', kind: 'want' },
+  { id: 'shopping', label: 'Shopping', color: '#64748b', kind: 'want' },
+  { id: 'savings', label: 'Savings', color: '#059669', kind: 'saving' },
+  { id: 'other', label: 'Other', color: '#94a3b8', kind: 'want' },
   { id: 'income', label: 'Income', color: '#15803d' },
 ];
 
@@ -129,6 +129,23 @@ export const GOALS = [
   { id: 'g-02', name: 'Big Island family trip', note: 'Flights, a rental cottage in Hilo, and one snorkel day for the kids.', target: 3500, saved: 1950, deadline: '2027-08-15' },
   { id: 'g-03', name: 'Next car fund', note: 'Replace the 2012 Civic before it needs another transmission.', target: 9000, saved: 2300, deadline: '2028-03-01' },
 ];
+
+// October 2026 spending by category, the comparison month. It sums to
+// $5,310 — exactly PAST_MONTHS' October total — so every November vs
+// October delta on the site is computed, never typed. October ran hot:
+// five weekends of groceries, fall clothes, and the kids' soccer season.
+export const OCTOBER_BY_CATEGORY = {
+  housing: 2035.00,
+  groceries: 912.00,
+  dining: 402.00,
+  transport: 368.00,
+  utilities: 276.00,
+  health: 210.00,
+  kids: 348.00,
+  entertainment: 265.00,
+  shopping: 386.00,
+  other: 108.00,
+};
 
 // Monthly summaries for the trend chart (Jun–Oct are history; November is computed live).
 export const PAST_MONTHS = [
