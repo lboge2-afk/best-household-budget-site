@@ -1,4 +1,4 @@
-// Hand-rolled SVG charts for HearthLedger. No chart library: every
+// Hand-rolled SVG charts for Cookie Jar. No chart library: every
 // chart is a small function that takes plain numbers and returns an
 // inline SVG string. Donut for spending by category, bars for the
 // six-month trend, and a savings line for goal progress.
