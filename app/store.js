@@ -1,4 +1,4 @@
-// HearthLedger store: the single source of truth for household money.
+// Cookie Jar store: the single source of truth for household money.
 // Seed data comes from data.js; the user's own changes (added or edited
 // transactions, paid bills, goal contributions) are kept in localStorage
 // under one key and merged on top of the seed. Every view reads through
@@ -7,7 +7,7 @@
 
 import { HOUSEHOLD, TRANSACTIONS, INCOME, BUDGETS, BILLS, GOALS, PAST_MONTHS, OCTOBER_BY_CATEGORY, CATEGORIES } from './data.js';
 
-const STORAGE_KEY = 'hearthledger-v1';
+const STORAGE_KEY = 'cookiejar-v1';
 
 function loadStored() {
   try {
