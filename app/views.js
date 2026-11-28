@@ -5,10 +5,24 @@
 
 import { store } from './store.js';
 import { money, moneyWhole, monthDay, monthDayYear, daysLeftInMonth, percent } from './format.js';
-import { donutChart, trendBars, budgetBars, goalRing } from './charts.js';
+import { donutChart, trendBars, budgetBars, goalRing, compareBars } from './charts.js';
 import { CATEGORIES, TIPS } from './data.js';
 
 export const txFilter = { q: '', category: 'all', kind: 'all' };
+
+// The transactions the table is currently showing, after the filters.
+// The Export CSV button downloads exactly these rows.
+export function currentFiltered() {
+  const all = store.transactions();
+  const q = txFilter.q.trim().toLowerCase();
+  return all.filter((t) => {
+    if (txFilter.category !== 'all' && t.category !== txFilter.category) return false;
+    if (txFilter.kind === 'spending' && t.amount >= 0) return false;
+    if (txFilter.kind === 'income' && t.amount < 0) return false;
+    if (q && !t.desc.toLowerCase().includes(q) && !categoryOf(t.category).label.toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
 
 function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -30,6 +44,19 @@ function sectionHead(title, sub, link) {
   return `<div class="section-head"><div><h2>${title}</h2>${sub ? `<p class="section-sub">${sub}</p>` : ''}</div>${link || ''}</div>`;
 }
 
+// The 50/30/20 bar and its labels, shared by the dashboard and the
+// Budgets page. rule comes from store.rule503020().
+const ruleSeg = (cls, pct) => `<div class="rule-seg ${cls}" style="width:${Math.max(0, pct)}%"></div>`;
+function ruleBar(rule) {
+  return `<div class="rule-bar" role="img" aria-label="50 30 20 rule">${ruleSeg('needs', rule.needs.pct)}${ruleSeg('wants', rule.wants.pct)}${ruleSeg('savings', rule.savings.pct)}${ruleSeg('unassigned', rule.unassigned.pct)}</div>
+    <div class="rule-labels">
+      <span><i class="sw needs"></i>Needs ${rule.needs.pct}% (guide 50%) · ${money(rule.needs.amount)}</span>
+      <span><i class="sw wants"></i>Wants ${rule.wants.pct}% (guide 30%) · ${money(rule.wants.amount)}</span>
+      <span><i class="sw savings"></i>Savings ${rule.savings.pct}% (guide 20%) · ${money(rule.savings.amount)}</span>
+      <span><i class="sw unassigned"></i>Unassigned ${rule.unassigned.pct}% · ${money(rule.unassigned.amount)}</span>
+    </div>`;
+}
+
 // ---------------- Dashboard ----------------
 
 export function renderDashboard() {
@@ -42,7 +69,6 @@ export function renderDashboard() {
   const parts = CATEGORIES.filter((c) => c.id !== 'income' && c.id !== 'savings' && byCat[c.id] > 0)
     .map((c) => ({ label: c.label, color: c.color, value: byCat[c.id] }))
     .sort((a, b) => b.value - a.value);
-  const top = store.topCategory();
   const budgets = store.budgetStatus();
   const over = budgets.filter((b) => b.over);
   const dueSoon = store.billsDueSoon();
@@ -50,7 +76,7 @@ export function renderDashboard() {
   const dailyPace = spent / (28 - daysLeft);
   const safeDaily = left > 0 ? left / Math.max(1, daysLeft) : 0;
 
-  const legend = parts.slice(0, 6).map((p) => `<li><span class="dot" style="background:${p.color}"></span>${p.label}<span class="legend-amt">${money(p.value)}</span><span class="legend-pct">${percent(p.value, spent)}%</span></li>`).join('');
+  const legend = parts.slice(0, 4).map((p) => `<li><span class="dot" style="background:${p.color}"></span>${p.label}<span class="legend-amt">${money(p.value)}</span><span class="legend-pct">${percent(p.value, spent)}%</span></li>`).join('');
 
   const budgetMini = budgets
     .slice()
@@ -70,6 +96,29 @@ export function renderDashboard() {
 
   const tipsHtml = TIPS.slice(0, 2).map((t) => `<div class="tip"><h3>${t.title}</h3><p>${t.body}</p></div>`).join('');
 
+  // Month-over-month: November vs October, computed live.
+  const cmp = store.comparison();
+  const cmpUnder = cmp.delta <= 0;
+  const insightHtml = `<div class="insight"><strong>November is ${money(Math.abs(cmp.delta))} ${cmpUnder ? 'under' : 'over'} October (${cmp.deltaPct}%)</strong> — ${cmpUnder ? 'the cheapest month of the half' : 'above last month'}. ${cmp.biggestDrop.label} fell the most (−${money(Math.abs(cmp.biggestDrop.delta))}). <a class="link" href="#/charts">Compare months →</a></div>`;
+
+  // The 50/30/20 rule against income.
+  const rule = store.rule503020();
+  const ruleHtml = `<section class="card rule-card">
+    ${sectionHead('The 50/30/20 check', '', '<a class="link" href="#/budgets">How budgets are set →</a>')}
+    ${ruleBar(rule)}
+  </section>`;
+
+  // Compact goals strip: one mini ring per goal.
+  const goals = store.goals();
+  const goalMini = (g) => {
+    const pct = Math.round((g.saved / g.target) * 100);
+    return `<a class="goal-mini" href="#/goals">${goalRing(g.saved, g.target, 48)}<span class="goal-mini-body"><strong>${esc(g.name)}</strong><span>${money(g.saved)} of ${money(g.target)} · ${pct}%</span></span></a>`;
+  };
+  const goalsHtml = `<section class="card">
+    ${sectionHead('Goals on track', 'Three goals, one habit', '<a class="link" href="#/goals">All goals →</a>')}
+    <div class="goal-strip">${goals.map(goalMini).join('')}</div>
+  </section>`;
+
   return `
   <div class="page-head">
     <div><h1>Good evening, Marlows</h1><p class="page-sub">November 2026 · ${daysLeft} days left in the month · ${store.transactions().length} transactions recorded</p></div>
@@ -83,13 +132,14 @@ export function renderDashboard() {
     ${statCard('Left to spend', money(left), `${moneyWhole(safeDaily)} a day is safe for ${daysLeft} days`, left < 0 ? 'bad' : 'good')}
   </div>
 
+  ${insightHtml}
+
   <div class="grid-2">
     <section class="card">
       ${sectionHead('Where the money went', 'Spending by category, November', '<a class="link" href="#/charts">All charts →</a>')}
-      <div class="donut-wrap">${donutChart(parts, spent)}
+      <div class="donut-wrap">${donutChart(parts, spent, 130)}
         <ul class="legend">${legend}</ul>
       </div>
-      <p class="muted">Biggest category: <strong>${top.category.label}</strong> at ${money(top.amount)} (${percent(top.amount, spent)}% of spending).</p>
     </section>
 
     <section class="card">
@@ -99,17 +149,21 @@ export function renderDashboard() {
     </section>
   </div>
 
+  ${ruleHtml}
+
   <div class="grid-2">
+    ${goalsHtml}
+
     <section class="card">
       ${sectionHead('Bills coming up', `${dueSoon.length} unpaid · ${money(store.billsDueSoon().reduce((s, b) => s + b.amount, 0))} due before December`, '', '<a class="link" href="#/bills">All bills →</a>')}
       <ul class="clean-list">${billsHtml}</ul>
     </section>
-
-    <section class="card">
-      ${sectionHead('Latest spending', 'Most recent transactions', '', '<a class="link" href="#/transactions">All transactions →</a>')}
-      <ul class="clean-list">${recentHtml}</ul>
-    </section>
   </div>
+
+  <section class="card">
+    ${sectionHead('Latest spending', 'Most recent transactions', '', '<a class="link" href="#/transactions">All transactions →</a>')}
+    <ul class="clean-list latest-two">${recentHtml}</ul>
+  </section>
 
   <section class="card">
     ${sectionHead('Worth knowing', 'Two things the numbers are saying this week')}
@@ -144,21 +198,14 @@ function txRow(t, editing) {
 
 export function renderTransactions(editingId) {
   const all = store.transactions();
-  const q = txFilter.q.trim().toLowerCase();
-  const filtered = all.filter((t) => {
-    if (txFilter.category !== 'all' && t.category !== txFilter.category) return false;
-    if (txFilter.kind === 'spending' && t.amount >= 0) return false;
-    if (txFilter.kind === 'income' && t.amount < 0) return false;
-    if (q && !t.desc.toLowerCase().includes(q) && !categoryOf(t.category).label.toLowerCase().includes(q)) return false;
-    return true;
-  });
+  const filtered = currentFiltered();
   const spentShown = filtered.filter((t) => t.amount < 0).reduce((s, t) => s - t.amount, 0);
   const incomeShown = filtered.filter((t) => t.amount > 0).reduce((s, t) => s + t.amount, 0);
 
   return `
   <div class="page-head">
     <div><h1>Transactions</h1><p class="page-sub">${filtered.length} of ${all.length} shown · ${money(incomeShown)} in · ${money(spentShown)} out</p></div>
-    <button class="btn" data-action="reset-all">Reset my changes</button>
+    <div class="head-actions"><button class="btn" data-action="export-csv">Export CSV</button><button class="btn" data-action="reset-all">Reset my changes</button></div>
   </div>
 
   <section class="card">
@@ -202,6 +249,7 @@ export function renderBudgets() {
   const totalUsed = status.reduce((s, b) => s + b.used, 0);
   const over = status.filter((b) => b.over);
   const totalLeft = totalLimit - totalUsed;
+  const rule = store.rule503020();
   return `
   <div class="page-head">
     <div><h1>Budgets</h1><p class="page-sub">November limits, set on the 1st — ${money(totalUsed)} of ${money(totalLimit)} used · ${money(totalLeft)} left overall</p></div>
@@ -213,8 +261,14 @@ export function renderBudgets() {
     ${statCard('Left overall', money(totalLeft), 'Across all categories', 'good')}
   </div>
   <section class="card">
-    ${sectionHead('Every category', 'Bars fill as spending lands; red means over the limit.')}
+    ${sectionHead('Every category', 'Bars fill as spending lands; red means over the limit. Each row is tagged Need, Want or Saving for the 50/30/20 check below.')}
     <div class="budget-list">${budgetBars(status)}</div>
+  </section>
+  <section class="card rule-card">
+    ${sectionHead('The 50/30/20 check', `Needs, wants and savings as a share of November's ${money(rule.income)} income`)}
+    ${ruleBar(rule)}
+    <p>The rule is a guide, not a law: 50% of take-home pay for needs, 30% for wants, 20% for savings. This month the Marlows sit at ${rule.needs.pct}% needs, ${rule.wants.pct}% wants and ${rule.savings.pct}% savings — needs are comfortably under the line because rent is fixed and the cars are paid off, and wants run light because most fun this month was free or cheap: the soccer league, the book fair, one concert. The ${rule.unassigned.pct}% still unassigned is not missing money; it is the month's slack, and at month's end it rolls into the emergency fund.</p>
+    <p class="muted">If needs ever cross 50%, the fix is not a stricter grocery budget — it is the housing line. Rent is $2,035 of the $3,884.13 needs total; everything else combined is smaller than the rent alone.</p>
   </section>
   <section class="card">
     <h2>How the Marlows set budgets</h2>
@@ -236,8 +290,19 @@ export function renderCharts() {
   const nov = trend[trend.length - 1];
   const bestMonth = trend.slice().sort((a, b) => a.spent - b.spent)[0];
   const dearestMonth = trend.slice().sort((a, b) => b.spent - a.spent)[0];
+  const cmp = store.comparison();
 
   const rows = parts.map((p) => `<tr><td><span class="dot" style="background:${p.color}"></span> ${p.label}</td><td class="num">${money(p.value)}</td><td class="num">${percent(p.value, spent)}%</td></tr>`).join('');
+
+  const cmpRows = cmp.rows.map((r) => `<tr><td><span class="dot" style="background:${r.color}"></span> ${r.label}</td><td class="num">${money(r.oct)}</td><td class="num">${money(r.nov)}</td><td class="num ${r.delta <= 0 ? 'good-text' : 'over-text'}">${r.delta <= 0 ? '−' : '+'}${money(Math.abs(r.delta))} (${r.deltaPct}%)</td></tr>`).join('');
+
+  const risers = cmp.rows.filter((r) => r.delta > 0);
+  const riseNote = risers.length === 0
+    ? 'Nothing rose — every category is at or under October.'
+    : risers.length === 1
+      ? `Only ${risers[0].label} rose (+${money(risers[0].delta)}).`
+      : `${risers.map((r) => r.label).join(' and ')} rose.`;
+  const housingRow = cmp.rows.find((r) => r.category === 'housing');
 
   return `
   <div class="page-head">
@@ -263,7 +328,13 @@ export function renderCharts() {
       <p class="muted">The dearest month was ${dearestMonth.label} at ${money(dearestMonth.spent)}; the cheapest was ${bestMonth.label} at ${money(bestMonth.spent)}. August's spike was back-to-school for Leo and June plus the car service.</p>
       <p>November's surplus is ${money(nov.income - nov.spent - store.setAside())} after the $1,500 savings transfer. That is the money that quietly becomes next month's headroom.</p>
     </section>
-  </div>`;
+  </div>
+  <section class="card">
+    ${sectionHead('November vs October', `Same categories, one month apart — November is ${money(Math.abs(cmp.delta))} ${cmp.delta <= 0 ? 'under' : 'over'} October (${cmp.deltaPct}%)`, '')}
+    ${compareBars(cmp.rows)}
+    <div class="table-wrap"><table class="tx-table"><thead><tr><th>Category</th><th class="num">October</th><th class="num">November</th><th class="num">Change</th></tr></thead><tbody>${cmpRows}<tr><td><strong>Total</strong></td><td class="num"><strong>${money(cmp.octTotal)}</strong></td><td class="num"><strong>${money(cmp.novTotal)}</strong></td><td class="num ${cmp.delta <= 0 ? 'good-text' : 'over-text'}"><strong>${cmp.delta <= 0 ? '−' : '+'}${money(Math.abs(cmp.delta))} (${cmp.deltaPct}%)</strong></td></tr></tbody></table></div>
+    <p class="muted">October ran hot on purpose: five weekends of groceries, fall clothes, and the kids' soccer season. November's drop is not a diet — it is October coming back down to normal. ${riseNote} Housing was flat at ${money(housingRow.nov)} both months, rent being rent.</p>
+  </section>`;
 }
 
 // ---------------- Bills ----------------
