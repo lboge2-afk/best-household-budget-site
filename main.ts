@@ -1,4 +1,4 @@
-// HearthLedger hand-in (Node 22, standard library only): the site is
+// Cookie Jar hand-in (Node 22, standard library only): the site is
 // this directory's app/ folder, plain static files a browser opens at
 // app/index.html (ES modules, CSS, no build step), its content held in
 // its own files: nothing it runs, styles or shows loads over the
