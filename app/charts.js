@@ -39,9 +39,10 @@ export function donutChart(parts, total, size = 220) {
     }
     angle += sweep;
   }
+  const small = size <= 160 ? ' small' : '';
   return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="Spending by category" class="chart-svg">${arcs}
-    <text x="${cx}" y="${cy - 6}" text-anchor="middle" class="donut-total">${moneyWhole(total)}</text>
-    <text x="${cx}" y="${cy + 16}" text-anchor="middle" class="donut-label">spent in Nov</text>
+    <text x="${cx}" y="${cy - 6}" text-anchor="middle" class="donut-total${small}">${moneyWhole(total)}</text>
+    <text x="${cx}" y="${cy + 16}" text-anchor="middle" class="donut-label${small}">${size <= 160 ? 'in Nov' : 'spent in Nov'}</text>
   </svg>`;
 }
 
@@ -76,18 +77,47 @@ export function trendBars(months, width = 640, height = 260) {
 
 // Horizontal bars for budget use, one row per category. Pure HTML,
 // kept here because it is a chart: rows are data, not layout.
+const KIND_LABEL = { need: 'Need', want: 'Want', saving: 'Saving' };
 export function budgetBars(status) {
   return status
     .map((b) => {
       const pct = Math.min(100, b.pct);
       const cls = b.over ? 'bar-fill over' : pct >= 85 ? 'bar-fill warm' : 'bar-fill';
       return `<div class="budget-row">
-        <div class="budget-head"><span class="budget-cat"><span class="dot" style="background:${b.color}"></span>${b.label}</span><span class="budget-nums">${money(b.used)} of ${money(b.limit)}</span></div>
+        <div class="budget-head"><span class="budget-cat"><span class="dot" style="background:${b.color}"></span>${b.label}</span><span class="kind-tag">${KIND_LABEL[b.kind] || ''}</span><span class="budget-nums">${money(b.used)} of ${money(b.limit)}</span></div>
         <div class="bar-track"><div class="${cls}" style="width:${pct}%"></div></div>
         <div class="budget-foot">${b.over ? `<span class="over-text">${money(-b.left)} over budget</span>` : `<span class="left-text">${money(b.left)} left · ${b.pct}% used</span>`}</div>
       </div>`;
     })
     .join('');
+}
+
+// Paired bars: November vs October spending per category, sorted by
+// change. October in grey, November in the category colour; the delta
+// is printed at the end of each row. rows: comparison().rows.
+export function compareBars(rows, width = 640) {
+  const max = Math.max(...rows.map((r) => Math.max(r.oct, r.nov)), 1);
+  const labelW = 92;
+  const valueW = 130;
+  const barW = width - labelW - valueW;
+  const rowH = 34;
+  const height = rows.length * rowH + 8;
+  const x = (v) => labelW + (v / max) * barW;
+  let out = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="November versus October spending by category" class="chart-svg">`;
+  rows.forEach((r, i) => {
+    const yOct = 6 + i * rowH;
+    const yNov = 17 + i * rowH;
+    const octW = Math.max(2, (r.oct / max) * barW);
+    const novW = Math.max(2, (r.nov / max) * barW);
+    const deltaTxt = (r.delta <= 0 ? '−' : '+') + money(Math.abs(r.delta)) + ` (${r.deltaPct}%)`;
+    out += `<text x="0" y="${yOct + 9}" class="axis-label compare-label">${r.label}</text>`;
+    out += `<rect x="${labelW}" y="${yOct}" width="${octW.toFixed(1)}" height="8" rx="3" fill="#d6cfc2"><title>October ${r.label} ${money(r.oct)}</title></rect>`;
+    out += `<rect x="${labelW}" y="${yNov}" width="${novW.toFixed(1)}" height="8" rx="3" fill="${r.color}"><title>November ${r.label} ${money(r.nov)}</title></rect>`;
+    out += `<text x="${x(Math.max(r.oct, r.nov)) + 8}" y="${yNov + 8}" class="axis-label compare-delta">${deltaTxt}</text>`;
+  });
+  out += '</svg>';
+  out += `<div class="chart-legend"><span class="legend-dot" style="background:#d6cfc2"></span> October <span class="legend-dot" style="background:#2f7d4f"></span> November</div>`;
+  return out;
 }
 
 // Simple progress ring for a savings goal: a circle with a filled arc.
