@@ -32,7 +32,7 @@ body {
 }
 
 h1, h2, h3 { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 800; letter-spacing: -0.01em; color: var(--cocoa-dark); }
-h1 { font-size: 24px; line-height: 1.2; margin: 0; }
+h1 { font-size: 27px; line-height: 1.2; margin: 0; }
 h2 { font-size: 19px; margin: 0 0 4px; }
 h3 { font-size: 16px; margin: 0 0 4px; }
 p { margin: 0 0 10px; }
@@ -94,7 +94,7 @@ a { color: var(--cocoa); }
   justify-content: space-between;
   align-items: flex-end;
   gap: 16px;
-  margin-bottom: 10px;
+  margin-bottom: 14px;
   flex-wrap: wrap;
 }
 .page-sub { color: var(--muted); margin: 6px 0 0; }
@@ -167,7 +167,7 @@ input::placeholder { color: #a8a29e; }
 .donut-wrap { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
 .chart-svg { max-width: 100%; height: auto; }
 .donut-total { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 24px; font-weight: 800; fill: var(--cocoa-dark); }
-.donut-total.small { font-size: 18px; }
+.donut-total.small { font-size: 15px; }
 .donut-label { font-size: 11px; fill: var(--muted); }
 .donut-label.small { font-size: 10px; }
 .legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 220px; }
@@ -337,8 +337,8 @@ input::placeholder { color: #a8a29e; }
 /* ---- phone layout ---- */
 @media (max-width: 860px) {
   .topbar { padding: 10px 16px; gap: 10px; }
-  .nav { margin-left: 0; width: 100%; overflow-x: auto; flex-wrap: nowrap; }
-  .nav a { white-space: nowrap; }
+  .nav { margin-left: 0; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .nav a { white-space: nowrap; text-align: center; }
   .view { padding: 20px 14px 28px; }
   .stats { grid-template-columns: 1fr 1fr; }
   .grid-2 { grid-template-columns: 1fr; }
