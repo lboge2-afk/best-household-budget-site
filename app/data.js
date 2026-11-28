@@ -1,18 +1,18 @@
-// HearthLedger seed data: the Marlow household, November 2026.
+// Cookie Jar seed data: the Bennett household, Denver, November 2026.
 // Every figure is realistic and internally consistent: income $10,050,
 // spending $4,708.21, savings set aside $1,500, left over $3,841.79.
 // Amounts are signed dollars: income positive, spending negative.
 
 export const HOUSEHOLD = {
-  name: 'The Marlow Household',
-  siteName: 'HearthLedger',
-  tagline: 'Every dollar has a job.',
+  name: 'The Bennett Household',
+  siteName: 'Cookie Jar',
+  tagline: 'Every dollar has a jar.',
   month: 'November 2026',
   monthKey: '2026-11',
   today: '2026-11-28',
   members: [
-    { name: 'Maya Marlow', role: 'Elementary teacher', pay: 4850 },
-    { name: 'Daniel Marlow', role: 'Electrician', pay: 5200 },
+    { name: 'Nadia Bennett', role: 'Elementary teacher', pay: 4850 },
+    { name: 'Marcus Bennett', role: 'Electrician', pay: 5200 },
   ],
 };
 
@@ -47,15 +47,15 @@ export const BUDGETS = [
 
 // Monthly income: two paychecks each, on the 6th/20th and 7th/21st.
 export const INCOME = [
-  { id: 'inc-01', date: '2026-11-06', desc: 'Maya — paycheck', category: 'income', amount: 2425 },
-  { id: 'inc-02', date: '2026-11-20', desc: 'Maya — paycheck', category: 'income', amount: 2425 },
-  { id: 'inc-03', date: '2026-11-07', desc: 'Daniel — paycheck', category: 'income', amount: 2600 },
-  { id: 'inc-04', date: '2026-11-21', desc: 'Daniel — paycheck', category: 'income', amount: 2600 },
+  { id: 'inc-01', date: '2026-11-06', desc: 'Nadia — paycheck', category: 'income', amount: 2425 },
+  { id: 'inc-02', date: '2026-11-20', desc: 'Nadia — paycheck', category: 'income', amount: 2425 },
+  { id: 'inc-03', date: '2026-11-07', desc: 'Marcus — paycheck', category: 'income', amount: 2600 },
+  { id: 'inc-04', date: '2026-11-21', desc: 'Marcus — paycheck', category: 'income', amount: 2600 },
 ];
 
 export const TRANSACTIONS = [
   // Housing
-  { id: 't-001', date: '2026-11-01', desc: 'Rent — Maple Court Apt 4B', category: 'housing', amount: -1950.00 },
+  { id: 't-001', date: '2026-11-01', desc: 'Rent — Cedar Court Apt 4B', category: 'housing', amount: -1950.00 },
   { id: 't-002', date: '2026-11-03', desc: "Renter's insurance", category: 'housing', amount: -85.00 },
   // Groceries — runs $18.63 over the $780 budget on purpose: real life.
   { id: 't-003', date: '2026-11-02', desc: 'GreenMart — weekly shop', category: 'groceries', amount: -142.38 },
@@ -78,7 +78,7 @@ export const TRANSACTIONS = [
   { id: 't-018', date: '2026-11-10', desc: 'Shell — fuel', category: 'transport', amount: -48.75 },
   { id: 't-019', date: '2026-11-17', desc: 'Shell — fuel', category: 'transport', amount: -55.40 },
   { id: 't-020', date: '2026-11-24', desc: 'Shell — fuel', category: 'transport', amount: -49.85 },
-  { id: 't-021', date: '2026-11-01', desc: 'Metro monthly pass — Maya', category: 'transport', amount: -85.00 },
+  { id: 't-021', date: '2026-11-01', desc: 'Metro monthly pass — Nadia', category: 'transport', amount: -85.00 },
   { id: 't-022', date: '2026-11-14', desc: 'Downtown parking', category: 'transport', amount: -18.00 },
   // Utilities
   { id: 't-023', date: '2026-11-11', desc: 'City Power — electric', category: 'utilities', amount: -138.20 },
@@ -86,13 +86,13 @@ export const TRANSACTIONS = [
   { id: 't-025', date: '2026-11-05', desc: 'Northbeam Fiber — internet', category: 'utilities', amount: -88.00 },
   // Health
   { id: 't-026', date: '2026-11-07', desc: 'CVS Pharmacy', category: 'health', amount: -32.40 },
-  { id: 't-027', date: '2026-11-18', desc: 'Dentist copay — Leo', category: 'health', amount: -85.00 },
+  { id: 't-027', date: '2026-11-18', desc: 'Dentist copay — Eli', category: 'health', amount: -85.00 },
   { id: 't-028', date: '2026-11-01', desc: 'Riverside Gym — membership', category: 'health', amount: -45.00 },
   { id: 't-029', date: '2026-11-22', desc: 'Vitamins & first aid', category: 'health', amount: -28.60 },
   // Kids
-  { id: 't-030', date: '2026-11-02', desc: 'School lunch — Leo & June', category: 'kids', amount: -65.00 },
-  { id: 't-031', date: '2026-11-09', desc: 'Soccer league fees — Leo', category: 'kids', amount: -120.00 },
-  { id: 't-032', date: '2026-11-16', desc: 'Book fair — June', category: 'kids', amount: -42.80 },
+  { id: 't-030', date: '2026-11-02', desc: 'School lunch — Eli & Wren', category: 'kids', amount: -65.00 },
+  { id: 't-031', date: '2026-11-09', desc: 'Soccer league fees — Eli', category: 'kids', amount: -120.00 },
+  { id: 't-032', date: '2026-11-16', desc: 'Book fair — Wren', category: 'kids', amount: -42.80 },
   { id: 't-033', date: '2026-11-20', desc: 'Science museum field trip', category: 'kids', amount: -38.00 },
   // Entertainment
   { id: 't-034', date: '2026-11-06', desc: 'Cinema — movie night', category: 'entertainment', amount: -34.00 },
@@ -102,7 +102,7 @@ export const TRANSACTIONS = [
   // Shopping
   { id: 't-038', date: '2026-11-08', desc: 'Target — household run', category: 'shopping', amount: -74.25 },
   { id: 't-039', date: '2026-11-15', desc: 'Old Navy — winter coats', category: 'shopping', amount: -52.80 },
-  { id: 't-040', date: '2026-11-22', desc: 'Shoe store — Daniel work boots', category: 'shopping', amount: -89.99 },
+  { id: 't-040', date: '2026-11-22', desc: 'Shoe store — Marcus work boots', category: 'shopping', amount: -89.99 },
   { id: 't-041', date: '2026-11-26', desc: 'Target — towels & bedding', category: 'shopping', amount: -41.30 },
   // Savings — the transfer out, counted as set aside, not spent.
   { id: 't-042', date: '2026-11-06', desc: 'Transfer to emergency fund', category: 'savings', amount: -750.00 },
@@ -113,7 +113,7 @@ export const TRANSACTIONS = [
 ];
 
 export const BILLS = [
-  { id: 'b-01', name: 'Rent — Maple Court Apt 4B', amount: 1950.00, due: '2026-11-01', category: 'housing', autopay: true, paid: true },
+  { id: 'b-01', name: 'Rent — Cedar Court Apt 4B', amount: 1950.00, due: '2026-11-01', category: 'housing', autopay: true, paid: true },
   { id: 'b-02', name: 'Northbeam Fiber — internet', amount: 88.00, due: '2026-11-05', category: 'utilities', autopay: true, paid: true },
   { id: 'b-03', name: 'Riverside Gym — membership', amount: 45.00, due: '2026-11-01', category: 'health', autopay: true, paid: true },
   { id: 'b-04', name: 'City Power — electric', amount: 138.20, due: '2026-11-12', category: 'utilities', autopay: false, paid: true },
