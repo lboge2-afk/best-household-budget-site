@@ -1,4 +1,4 @@
-// HearthLedger bootstrap: wire the shell, the router and every
+// Cookie Jar bootstrap: wire the shell, the router and every
 // control. All clicks and submits on the page go through one delegated
 // handler, so pages rendered later still work without rebinding.
 
@@ -63,7 +63,7 @@ view.addEventListener('click', (ev) => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'hearthledger-transactions.csv';
+    a.download = 'cookiejar-transactions.csv';
     document.body.appendChild(a);
     a.click();
     a.remove();
