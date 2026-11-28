@@ -5,7 +5,7 @@
 // the computed helpers here, never through the raw arrays, so a change
 // in one place updates the dashboard, the charts and the budgets together.
 
-import { HOUSEHOLD, TRANSACTIONS, INCOME, BUDGETS, BILLS, GOALS, PAST_MONTHS, CATEGORIES } from './data.js';
+import { HOUSEHOLD, TRANSACTIONS, INCOME, BUDGETS, BILLS, GOALS, PAST_MONTHS, OCTOBER_BY_CATEGORY, CATEGORIES } from './data.js';
 
 const STORAGE_KEY = 'hearthledger-v1';
 
@@ -92,6 +92,7 @@ export const store = {
         category: b.category,
         label: cat ? cat.label : b.category,
         color: cat ? cat.color : '#64748b',
+        kind: cat ? cat.kind : 'want',
         limit: b.limit,
         used,
         left: b.limit - used,
@@ -126,6 +127,69 @@ export const store = {
       spent: this.spent(),
     });
     return series;
+  },
+
+  // October spending by category, the comparison month (seed data).
+  octoberByCategory() {
+    return { ...OCTOBER_BY_CATEGORY };
+  },
+
+  // November vs October, per category and in total. Every delta is
+  // computed from the live November numbers and the October seed, so
+  // adding or editing a transaction moves the comparison too.
+  comparison() {
+    const nov = this.spentByCategory();
+    const oct = OCTOBER_BY_CATEGORY;
+    const rows = Object.keys(oct)
+      .map((id) => {
+        const cat = CATEGORIES.find((c) => c.id === id);
+        const octVal = oct[id] || 0;
+        const novVal = nov[id] || 0;
+        return {
+          category: id,
+          label: cat ? cat.label : id,
+          color: cat ? cat.color : '#64748b',
+          oct: octVal,
+          nov: novVal,
+          delta: novVal - octVal,
+          deltaPct: octVal ? Math.round(((novVal - octVal) / octVal) * 100) : 0,
+        };
+      })
+      .sort((a, b) => (a.delta - b.delta));
+    const octTotal = rows.reduce((s, r) => s + r.oct, 0);
+    const novTotal = rows.reduce((s, r) => s + r.nov, 0);
+    return {
+      rows,
+      octTotal,
+      novTotal,
+      delta: novTotal - octTotal,
+      deltaPct: octTotal ? Math.round(((novTotal - octTotal) / octTotal) * 100) : 0,
+      biggestDrop: rows[0],
+      biggestRise: rows[rows.length - 1],
+    };
+  },
+
+  // The 50/30/20 rule against income: needs, wants, savings, and the
+  // slice still unassigned. Needs and wants come from the categories'
+  // kind; savings is the set-aside; the rest is the month's slack.
+  rule503020() {
+    const spent = this.spentByCategory();
+    const income = this.income();
+    const sumKind = (kind) =>
+      CATEGORIES.filter((c) => c.kind === kind)
+        .reduce((s, c) => s + (spent[c.id] || 0), 0);
+    const needs = sumKind('need');
+    const wants = sumKind('want');
+    const savings = this.setAside();
+    const unassigned = income - needs - wants - savings;
+    const pct = (v) => (income ? Math.round((v / income) * 100) : 0);
+    return {
+      income,
+      needs: { amount: needs, pct: pct(needs), ideal: 50 },
+      wants: { amount: wants, pct: pct(wants), ideal: 30 },
+      savings: { amount: savings, pct: pct(savings), ideal: 20 },
+      unassigned: { amount: unassigned, pct: pct(unassigned), ideal: 0 },
+    };
   },
 
   topCategory() {
