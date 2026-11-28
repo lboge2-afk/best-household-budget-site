@@ -150,6 +150,43 @@ try {
     check(`route #/${r} renders h1 "${h1}"`, !!h1);
   }
 
+  // 11. Strengthening round: MoM insight, 50/30/20, goals strip.
+  await go('#/dashboard');
+  const dash3 = await evalJs(`document.getElementById('view').innerText`);
+  check('dashboard insight: November $601.79 under October', dash3.includes('$601.79 under October'), dash3.match(/November is \$[\d,]+\.\d\d (under|over) October/)?.[0]);
+  check('dashboard insight shows -11% vs October', dash3.includes('(-11%)'));
+  check('dashboard shows the 50/30/20 check', dash3.includes('The 50/30/20 check'));
+  check('dashboard rule: Needs 39% of income', dash3.includes('Needs 39%'));
+  check('dashboard rule: Wants 8% of income', dash3.includes('Wants 8%'));
+  check('dashboard goals strip shows emergency fund at $8,500 after the earlier +$100', dash3.includes('$8,500.00 of $12,000.00'), dash3.match(/\$8,500\.00 of \$12,000\.00/)?.[0]);
+
+  // 12. Charts: November vs October comparison.
+  await go('#/charts');
+  const chartsText = await evalJs(`document.getElementById('view').innerText`);
+  check('charts has November vs October section', chartsText.includes('November vs October'));
+  check('comparison: shopping fell $127.66', chartsText.includes('−$127.66'));
+  check('comparison total: $601.79 under October', chartsText.includes('−$601.79'));
+
+  // 13. Budgets: kind tags + 50/30/20 section.
+  await go('#/budgets');
+  const budgetsText = await evalJs(`document.getElementById('view').innerText`);
+  check('budgets rows tagged Need', budgetsText.includes('Need'));
+  check('budgets rows tagged Want', budgetsText.includes('Want'));
+  check('budgets has the 50/30/20 check', budgetsText.includes('The 50/30/20 check'));
+
+  // 14. CSV export: the button downloads the shown rows, header + 49 rows.
+  await go('#/transactions');
+  await evalJs(`(() => { window.__csv = null; const orig = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { b.text().then((t) => { window.__csv = t; }); return orig(b); }; })()`);
+  await evalJs(`(() => { document.querySelector('[data-action=export-csv]').click(); })()`);
+  await sleep(700);
+  const csv = await evalJs(`window.__csv`);
+  check('CSV export has the header row', !!csv && csv.startsWith('Date,Description,Category,Amount'), csv ? csv.split('\n')[0] : 'no csv captured');
+  check('CSV export has 49 transaction rows', !!csv && csv.trim().split('\n').length === 50, csv ? `${csv.trim().split('\n').length} lines` : 'no csv captured');
+  check('CSV export contains a known row', !!csv && csv.includes('GreenMart — weekly shop'));
+
+  // 15. No page errors at any point (re-checked after the new flows).
+  check('zero page JS errors after strengthening flows', errors.length === 0, errors.join(' | ').slice(0, 300));
+
   ws.close();
 } finally {
   chrome.kill('SIGKILL');
