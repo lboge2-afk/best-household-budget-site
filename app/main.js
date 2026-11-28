@@ -4,7 +4,8 @@
 
 import { store } from './store.js';
 import { renderCurrent, setEditingTxId, getEditingTxId } from './router.js';
-import { txFilter } from './views.js';
+import { txFilter, currentFiltered } from './views.js';
+import { transactionsCSV } from './format.js';
 
 const view = document.getElementById('view');
 const nav = document.getElementById('nav');
@@ -55,6 +56,18 @@ view.addEventListener('click', (ev) => {
       setEditingTxId(null);
       rerender();
     }
+  }
+  if (action === 'export-csv') {
+    const csv = transactionsCSV(currentFiltered());
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'hearthledger-transactions.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 });
 
