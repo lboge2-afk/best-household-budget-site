@@ -1,6 +1,6 @@
 // Screenshot driver for HearthLedger: renders the served site in
 // headless Chromium via CDP and saves JPEGs. Usage:
-//   node shot.mjs <url> <out.jpg> <width> <height> [mobile]
+//   node shot.mjs <url> <out.jpg> <width> <height> [mobile] [scrollY]
 // One fresh browser profile per shot, so localStorage starts empty
 // and every render shows the seed data exactly.
 import { spawn } from 'node:child_process';
@@ -15,6 +15,7 @@ const OUT = path.resolve(process.argv[3]);
 const WIDTH = Number(process.argv[4] || 1280);
 const HEIGHT = Number(process.argv[5] || 860);
 const MOBILE = process.argv[6] === 'mobile';
+const SCROLLY = Number(process.argv[7] || 0);
 const QUALITY = 82;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -87,6 +88,10 @@ try {
   });
   console.log('page:', info.result?.result?.value);
   if (errors.length) console.log('PAGE ERRORS:', JSON.stringify(errors, null, 1));
+  if (SCROLLY > 0) {
+    await send('Runtime.evaluate', { expression: `window.scrollTo(0, ${SCROLLY})`, awaitPromise: false });
+    await sleep(400);
+  }
   const shotRes = await send('Page.captureScreenshot', { format: 'jpeg', quality: QUALITY });
   const buf = Buffer.from(shotRes.result.data, 'base64');
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
