@@ -1,4 +1,4 @@
-// Interaction test for HearthLedger: drives the real site in headless
+// Interaction test for Cookie Jar: drives the real site in headless
 // Chromium via CDP and asserts the controls actually work. Prints PASS
 // or FAIL per check and exits non-zero on any failure.
 import { spawn } from 'node:child_process';
@@ -19,7 +19,7 @@ async function waitForHttp(url, tries = 60) {
   throw new Error('devtools never came up');
 }
 
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'hl-test-'));
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cj-test-'));
 const chrome = spawn(CHROME, [
   '--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`,
   '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--hide-scrollbars',
@@ -150,15 +150,19 @@ try {
     check(`route #/${r} renders h1 "${h1}"`, !!h1);
   }
 
-  // 11. Strengthening round: MoM insight, 50/30/20, goals strip.
+  // 11. Differentiation round: jars hero, rail figures, jars on the shelf.
   await go('#/dashboard');
   const dash3 = await evalJs(`document.getElementById('view').innerText`);
+  check('dashboard names the Bennett household', dash3.includes('The Bennett household'));
+  check('dashboard leads with the Three jars hero', dash3.includes('Three jars'));
   check('dashboard insight: November $601.79 under October', dash3.includes('$601.79 under October'), dash3.match(/November is \$[\d,]+\.\d\d (under|over) October/)?.[0]);
   check('dashboard insight shows -11% vs October', dash3.includes('(-11%)'));
-  check('dashboard shows the 50/30/20 check', dash3.includes('The 50/30/20 check'));
-  check('dashboard rule: Needs 39% of income', dash3.includes('Needs 39%'));
-  check('dashboard rule: Wants 8% of income', dash3.includes('Wants 8%'));
+  check('dashboard jar: Needs 39% of income', dash3.includes('Needs 39%'));
+  check('dashboard jar: Wants 8% of income', dash3.includes('Wants 8%'));
+  check('dashboard shows Jars on the shelf', dash3.includes('Jars on the shelf'));
   check('dashboard goals strip shows emergency fund at $8,500 after the earlier +$100', dash3.includes('$8,500.00 of $12,000.00'), dash3.match(/\$8,500\.00 of \$12,000\.00/)?.[0]);
+  const pageText = await evalJs(`document.title + ' ' + document.body.innerText`);
+  check('old name HearthLedger is gone from the page', !pageText.includes('HearthLedger') && !pageText.includes('Marlow'), pageText.slice(0, 120));
 
   // 12. Charts: November vs October comparison.
   await go('#/charts');
