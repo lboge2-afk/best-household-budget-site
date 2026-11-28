@@ -1,4 +1,4 @@
-// HearthLedger views: one render function per page. Each returns an
+// Cookie Jar views: one render function per page. Each returns an
 // HTML string built from the store, so every page always agrees with
 // the same numbers. No view reads data.js directly; everything flows
 // through the store's computed helpers.
@@ -96,72 +96,89 @@ export function renderDashboard() {
 
   const tipsHtml = TIPS.slice(0, 2).map((t) => `<div class="tip"><h3>${t.title}</h3><p>${t.body}</p></div>`).join('');
 
-  // Month-over-month: November vs October, computed live.
+  // Month-over-month: November vs October, computed live. The note
+  // lives in the rail, not as a full-width band.
   const cmp = store.comparison();
   const cmpUnder = cmp.delta <= 0;
-  const insightHtml = `<div class="insight"><strong>November is ${money(Math.abs(cmp.delta))} ${cmpUnder ? 'under' : 'over'} October (${cmp.deltaPct}%)</strong> — ${cmpUnder ? 'the cheapest month of the half' : 'above last month'}. ${cmp.biggestDrop.label} fell the most (−${money(Math.abs(cmp.biggestDrop.delta))}). <a class="link" href="#/charts">Compare months →</a></div>`;
+  const insightNote = `<p class="insight-note">November is ${money(Math.abs(cmp.delta))} ${cmpUnder ? 'under' : 'over'} October (${cmp.deltaPct}%). <a class="link" href="#/charts">Compare months →</a></p>`;
 
-  // The 50/30/20 rule against income.
+  // The three jars: needs, wants, savings and the slack still
+  // unassigned. The jars are the dashboard's hero, not a card buried
+  // under the stats.
   const rule = store.rule503020();
-  const ruleHtml = `<section class="card rule-card">
-    ${sectionHead('The 50/30/20 check', '', '<a class="link" href="#/budgets">How budgets are set →</a>')}
-    ${ruleBar(rule)}
+  const jarFig = (cls, label, amount, pct, guide) => `<div class="jar-fig"><span class="jar-fig-label"><i class="sw ${cls}"></i>${label} ${pct}%</span><strong>${money(amount)}</strong><span class="muted">${guide ? `guide ${guide}%` : 'no guide — the month’s slack'}</span></div>`;
+  const jarsHero = `<section class="card jars-hero">
+    ${sectionHead('Three jars', 'Every November dollar lands in a jar — needs, wants, savings, or the slack that is still unassigned.', '<a class="link" href="#/budgets">How the jars are filled →</a>')}
+    <div class="rule-bar big" role="img" aria-label="50 30 20 rule">${ruleSeg('needs', rule.needs.pct)}${ruleSeg('wants', rule.wants.pct)}${ruleSeg('savings', rule.savings.pct)}${ruleSeg('unassigned', rule.unassigned.pct)}</div>
+    <div class="jar-figures">
+      ${jarFig('needs', 'Needs', rule.needs.amount, rule.needs.pct, 50)}
+      ${jarFig('wants', 'Wants', rule.wants.amount, rule.wants.pct, 30)}
+      ${jarFig('savings', 'Savings', rule.savings.amount, rule.savings.pct, 20)}
+      ${jarFig('unassigned', 'Unassigned', rule.unassigned.amount, rule.unassigned.pct, 0)}
+    </div>
   </section>`;
+
+  // The month's figures as a plain ledger list down a narrow rail —
+  // no four-across stat cards on this page.
+  const railRow = (label, value, sub, tone) => `<div class="rail-row"><span class="rail-left"><span class="rail-label">${label}</span><span class="rail-sub">${sub}</span></span><span class="rail-value ${tone || ''}">${value}</span></div>`;
+  const railHtml = `<aside class="rail card">
+    <h2>The month in numbers</h2>
+    <div class="rail-list">
+      ${railRow('Income', money(income), 'Nadia $4,850 · Marcus $5,200', 'good')}
+      ${railRow('Spent', money(spent), `${moneyWhole(dailyPace)} a day so far`, '')}
+      ${railRow('Set aside', money(setAside), 'Emergency fund transfers', 'good')}
+      ${railRow('Left to spend', money(left), `${moneyWhole(safeDaily)} a day is safe for ${daysLeft} days`, left < 0 ? 'bad' : 'good')}
+    </div>
+    ${insightNote}
+  </aside>`;
 
   // Compact goals strip: one mini ring per goal.
   const goals = store.goals();
   const goalMini = (g) => {
     const pct = Math.round((g.saved / g.target) * 100);
-    return `<a class="goal-mini" href="#/goals">${goalRing(g.saved, g.target, 48)}<span class="goal-mini-body"><strong>${esc(g.name)}</strong><span>${money(g.saved)} of ${money(g.target)} · ${pct}%</span></span></a>`;
+    return `<a class="goal-mini" href="#/goals">${goalRing(g.saved, g.target, 40)}<span class="goal-mini-body"><strong>${esc(g.name)}</strong><span>${money(g.saved)} of ${money(g.target)} · ${pct}%</span></span></a>`;
   };
   const goalsHtml = `<section class="card">
-    ${sectionHead('Goals on track', 'Three goals, one habit', '<a class="link" href="#/goals">All goals →</a>')}
+    ${sectionHead('Jars on the shelf', 'Three goals, one habit', '<a class="link" href="#/goals">All goals →</a>')}
     <div class="goal-strip">${goals.map(goalMini).join('')}</div>
   </section>`;
 
   return `
   <div class="page-head">
-    <div><h1>Good evening, Marlows</h1><p class="page-sub">November 2026 · ${daysLeft} days left in the month · ${store.transactions().length} transactions recorded</p></div>
+    <div><h1>November, sorted into jars.</h1><p class="page-sub">The Bennett household · Denver · ${daysLeft} days left in the month · ${store.transactions().length} transactions recorded</p></div>
     <a class="btn primary" href="#/transactions">+ Add transaction</a>
   </div>
 
-  <div class="stats">
-    ${statCard('Income', money(income), 'Maya $4,850 · Daniel $5,200', 'good')}
-    ${statCard('Spent', money(spent), `${moneyWhole(dailyPace)} a day so far`, '')}
-    ${statCard('Set aside', money(setAside), 'Emergency fund transfers', 'good')}
-    ${statCard('Left to spend', money(left), `${moneyWhole(safeDaily)} a day is safe for ${daysLeft} days`, left < 0 ? 'bad' : 'good')}
-  </div>
+  ${jarsHero}
 
-  ${insightHtml}
+  <div class="dash-main">
+    ${railHtml}
 
-  <div class="grid-2">
     <section class="card">
       ${sectionHead('Where the money went', 'Spending by category, November', '<a class="link" href="#/charts">All charts →</a>')}
-      <div class="donut-wrap">${donutChart(parts, spent, 130)}
+      <div class="donut-wrap">${donutChart(parts, spent, 120)}
         <ul class="legend">${legend}</ul>
       </div>
     </section>
 
     <section class="card">
-      ${sectionHead('Budget health', over.length ? `${over.length} categor${over.length > 1 ? 'ies' : 'y'} over budget` : 'Every category on track', 'November limits vs actual spending', '<a class="link" href="#/budgets">All budgets →</a>')}
+      ${sectionHead('Budget health', over.length ? `${over.length} categor${over.length > 1 ? 'ies' : 'y'} over budget` : 'Every category on track', 'Limits vs actual spending', '<a class="link" href="#/budgets">All budgets →</a>')}
       ${budgetMini}
       <p class="muted">${over.length ? `${over[0].label} ran ${money(over[0].used - over[0].limit)} over with ${daysLeft} days left — the one red flag this month.` : `Every category is inside its limit with ${daysLeft} days to go.`}</p>
     </section>
   </div>
 
-  ${ruleHtml}
-
   <div class="grid-2">
     ${goalsHtml}
 
     <section class="card">
-      ${sectionHead('Bills coming up', `${dueSoon.length} unpaid · ${money(store.billsDueSoon().reduce((s, b) => s + b.amount, 0))} due before December`, '', '<a class="link" href="#/bills">All bills →</a>')}
+      ${sectionHead('Bills coming up', `${dueSoon.length} unpaid · ${money(store.billsDueSoon().reduce((s, b) => s + b.amount, 0))} due before December`, '<a class="link" href="#/bills">All bills →</a>')}
       <ul class="clean-list">${billsHtml}</ul>
     </section>
   </div>
 
   <section class="card">
-    ${sectionHead('Latest spending', 'Most recent transactions', '', '<a class="link" href="#/transactions">All transactions →</a>')}
+    ${sectionHead('Latest spending', 'Most recent transactions', '<a class="link" href="#/transactions">All transactions →</a>')}
     <ul class="clean-list latest-two">${recentHtml}</ul>
   </section>
 
@@ -267,11 +284,11 @@ export function renderBudgets() {
   <section class="card rule-card">
     ${sectionHead('The 50/30/20 check', `Needs, wants and savings as a share of November's ${money(rule.income)} income`)}
     ${ruleBar(rule)}
-    <p>The rule is a guide, not a law: 50% of take-home pay for needs, 30% for wants, 20% for savings. This month the Marlows sit at ${rule.needs.pct}% needs, ${rule.wants.pct}% wants and ${rule.savings.pct}% savings — needs are comfortably under the line because rent is fixed and the cars are paid off, and wants run light because most fun this month was free or cheap: the soccer league, the book fair, one concert. The ${rule.unassigned.pct}% still unassigned is not missing money; it is the month's slack, and at month's end it rolls into the emergency fund.</p>
+    <p>The rule is a guide, not a law: 50% of take-home pay for needs, 30% for wants, 20% for savings. This month the Bennetts sit at ${rule.needs.pct}% needs, ${rule.wants.pct}% wants and ${rule.savings.pct}% savings — needs are comfortably under the line because rent is fixed and the cars are paid off, and wants run light because most fun this month was free or cheap: the soccer league, the book fair, one concert. The ${rule.unassigned.pct}% still unassigned is not missing money; it is the month's slack, and at month's end it rolls into the emergency fund.</p>
     <p class="muted">If needs ever cross 50%, the fix is not a stricter grocery budget — it is the housing line. Rent is $2,035 of the $3,884.13 needs total; everything else combined is smaller than the rent alone.</p>
   </section>
   <section class="card">
-    <h2>How the Marlows set budgets</h2>
+    <h2>How the Bennetts fill their jars</h2>
     <p>Every month starts the same way: rent and the fixed bills first, then groceries and transport from the last three months' average, then a firm number for fun — dining, entertainment and shopping share one $800 pot, and when one runs over, the others tighten. Savings is a budget too: $1,500 moves out on payday before anything else can claim it.</p>
     <p class="muted">Budgets are limits, not targets. Coming in under is the win; the leftover rolls into the emergency fund at month's end.</p>
   </section>`;
@@ -306,7 +323,7 @@ export function renderCharts() {
 
   return `
   <div class="page-head">
-    <div><h1>Charts</h1><p class="page-sub">Six months of the household, at a glance</p></div>
+    <div><h1>Charts</h1><p class="page-sub">Six months of the household, side by side</p></div>
   </div>
   <div class="stats">
     ${statCard('November spending', money(spent), `${money(Math.round(avgSpent - spent))} under the 6-month average`, 'good')}
@@ -325,7 +342,7 @@ export function renderCharts() {
     <section class="card">
       ${sectionHead('Income vs spending', 'June – November 2026')}
       ${trendBars(trend)}
-      <p class="muted">The dearest month was ${dearestMonth.label} at ${money(dearestMonth.spent)}; the cheapest was ${bestMonth.label} at ${money(bestMonth.spent)}. August's spike was back-to-school for Leo and June plus the car service.</p>
+      <p class="muted">The dearest month was ${dearestMonth.label} at ${money(dearestMonth.spent)}; the cheapest was ${bestMonth.label} at ${money(bestMonth.spent)}. August's spike was back-to-school for Eli and Wren plus the car service.</p>
       <p>November's surplus is ${money(nov.income - nov.spent - store.setAside())} after the $1,500 savings transfer. That is the money that quietly becomes next month's headroom.</p>
     </section>
   </div>
